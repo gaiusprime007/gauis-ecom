@@ -1,7 +1,43 @@
 import { Router } from "express";
-import { otpLimiter, requestOtp, verifyOtpHandler } from "./auth.controller.js";
+import { loginLimiter } from "../../middlewares/rate-limit.js";
+import { otpLimiter, requestOtp, verifyOtpHandler, adminLoginHandler } from "./auth.controller.js";
+import { authRequired, platformAdminOnly } from "../../middlewares/auth.js";
 
 const router = Router();
+
+/**
+ * @swagger
+ * /auth/admin/login:
+ *   post:
+ *     summary: Super-admin (platform owner) email/password login
+ *     tags: [Authentication]
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:    { type: string }
+ *               password: { type: string }
+ *     responses:
+ *       200: { description: token + user }
+ *       401: { description: Invalid credentials }
+ */
+router.post("/admin/login", loginLimiter, adminLoginHandler);
+
+/**
+ * @swagger
+ * /auth/admin/me:
+ *   get:
+ *     summary: Current super-admin profile
+ *     tags: [Authentication]
+ *     security: [{ bearerAuth: [] }]
+ *     responses: { 200: { description: user } }
+ */
+router.get("/admin/me", authRequired(), platformAdminOnly(), (req, res) =>
+  res.json({ success: true, user: req.user })
+);
 
 /**
  * @swagger
@@ -107,6 +143,6 @@ router.post("/request-otp", otpLimiter, requestOtp);
  *       401:
  *         description: OTP expired
  */
-router.post("/verify-otp", verifyOtpHandler);
+router.post("/verify-otp", loginLimiter, verifyOtpHandler);
 
 export default router;

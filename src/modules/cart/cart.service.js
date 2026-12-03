@@ -38,9 +38,11 @@ export async function getCartDetails(userId) {
       p.description,
       p.image_url,
       p.unit,
-      p.is_active
+      p.is_active,
+      COALESCE(u.farm_display_name, u.farm_name, u.full_name) AS farm_name
     FROM cart_items ci
     JOIN products p ON p.id = ci.product_id
+    LEFT JOIN users u ON u.id = p.seller_id
     WHERE ci.cart_id = $1
     ORDER BY p.name ASC
     `,

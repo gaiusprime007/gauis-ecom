@@ -79,14 +79,22 @@ export async function getInventory(productId) {
   return rows[0] || null;
 }
 
-export async function listInventory({ q } = {}) {
+export async function listInventory({ q, seller_id } = {}) {
   const values = [];
-  let where = "";
+  const filters = [];
+  let i = 1;
 
   if (q) {
+    filters.push(`p.name ILIKE $${i++}`);
     values.push(`%${q}%`);
-    where = `WHERE p.name ILIKE $1`;
   }
+  // A farm only ever sees stock for products it owns.
+  if (seller_id) {
+    filters.push(`p.seller_id = $${i++}`);
+    values.push(seller_id);
+  }
+
+  const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
 
   const { rows } = await pool.query(
     `
@@ -101,4 +109,12 @@ export async function listInventory({ q } = {}) {
   );
 
   return rows;
+}
+
+/** The farm that owns a product, or null if the product doesn't exist. */
+export async function productOwner(productId) {
+  const { rows } = await pool.query(`SELECT seller_id FROM products WHERE id = $1 LIMIT 1`, [
+    productId,
+  ]);
+  return rows.length ? rows[0].seller_id : undefined;
 }

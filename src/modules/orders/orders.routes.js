@@ -147,6 +147,14 @@ router.get("/", authRequired(), myOrders);
  *         description: Unauthorized
  */
 router.patch("/:id/cancel", authRequired(), myCancelOrder);
+
+// The /admin/* routes are declared here, BEFORE "/:id", because Express
+// matches in registration order: with "/:id" first, a GET /orders/admin/all
+// was captured by it and looked up an order whose id is the string "admin".
+router.get("/admin/all", authRequired(), adminOnly(), adminOrders);
+router.get("/admin/:id", authRequired(), adminOnly(), adminOrderDetail);
+router.patch("/admin/:id/status", authRequired(), adminOnly(), adminSetStatus);
+
 router.get("/:id", authRequired(), myOrderDetail);
 
 /**
@@ -189,7 +197,8 @@ router.get("/:id", authRequired(), myOrderDetail);
  *       403:
  *         description: Forbidden - Admin only
  */
-router.get("/admin/all", authRequired(), adminOnly(), adminOrders);
+// Registered above "/:id" instead — see the note there.
+// router.get("/admin/all", authRequired(), adminOnly(), adminOrders);
 
 /**
  * @swagger
@@ -261,7 +270,9 @@ router.get("/admin/all", authRequired(), adminOnly(), adminOrders);
  *       403:
  *         description: Forbidden - Admin only
  */
-router.get("/admin/:id", authRequired(), adminOnly(), adminOrderDetail);
-router.patch("/admin/:id/status", authRequired(), adminOnly(), adminSetStatus);
+// Registered above "/:id" instead — see the note there.
+// router.get("/admin/:id", authRequired(), adminOnly(), adminOrderDetail);
+// Registered above "/:id" instead — see the note there.
+// router.patch("/admin/:id/status", authRequired(), adminOnly(), adminSetStatus);
 
 export default router;

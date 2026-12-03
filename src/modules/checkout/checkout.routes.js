@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { checkoutLimiter } from "../../middlewares/rate-limit.js";
 import { authRequired } from "../../middlewares/auth.js";
 import { checkoutHandler } from "./checkout.controller.js";
 
@@ -75,6 +76,7 @@ const router = Router();
  *       401:
  *         description: Unauthorized
  */
-router.post("/", authRequired(), checkoutHandler);
+router.post("/", checkoutLimiter, authRequired(), checkoutHandler);
+
 
 export default router;

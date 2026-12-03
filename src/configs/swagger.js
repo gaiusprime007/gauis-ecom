@@ -116,6 +116,21 @@ const options = {
               type: 'string',
               example: 'Doe',
             },
+            role: {
+              type: 'string',
+              enum: ['customer', 'farm', 'admin'],
+              example: 'customer',
+              description: 'Drives app routing: customer=shopper, farm=seller, admin=platform owner',
+            },
+            status: {
+              type: 'string',
+              enum: ['active', 'suspended'],
+              example: 'active',
+            },
+            farm_name: {
+              type: 'string',
+              example: 'Green Valley Farms',
+            },
             created_at: {
               type: 'string',
               format: 'date-time',
@@ -321,6 +336,18 @@ const options = {
       {
         name: 'Orders',
         description: 'Order management endpoints',
+      },
+      {
+        name: 'Payments',
+        description: 'Paystack payments — initialize, verify, webhook',
+      },
+      {
+        name: 'Payouts',
+        description: 'Farm payout (settlement) accounts',
+      },
+      {
+        name: 'Admin',
+        description: 'Platform owner (super-admin) console endpoints',
       },
     ],
   },

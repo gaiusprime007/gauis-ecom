@@ -1,6 +1,12 @@
 import { Router } from "express";
-import { authRequired, adminOnly } from "../../../middlewares/auth.js";
+import { authRequired, adminOnly, authOptional } from "../../../middlewares/auth.js";
 import { list, detail, adminList, create, update, remove } from "./products.controller.js";
+import {
+  list as listReviews,
+  create as createReview,
+  remove as removeReview,
+  mine as myReview,
+} from "../../reviews/reviews.controller.js";
 
 const router = Router();
 
@@ -88,7 +94,74 @@ router.get("/", list);
  *       404:
  *         description: Product not found
  */
-router.get("/:id", detail);
+router.get("/:id", authOptional(), detail);
+
+/**
+ * @swagger
+ * /products/{id}/reviews:
+ *   get:
+ *     summary: List reviews + rating summary for a product
+ *     tags: [Products]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Reviews with rating_avg and rating_count
+ *   post:
+ *     summary: Rate/review a product (requires a verified purchase)
+ *     description: Creates or updates the caller's review for this product. 403 if they never purchased it.
+ *     tags: [Products]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [rating]
+ *             properties:
+ *               rating:  { type: integer, minimum: 1, maximum: 5 }
+ *               comment: { type: string }
+ *     responses:
+ *       201: { description: Review created/updated }
+ *       403: { description: No verified purchase of this product }
+ */
+router.get("/:id/reviews", listReviews);
+router.post("/:id/reviews", authRequired(), createReview);
+
+/**
+ * @swagger
+ * /products/{id}/reviews/me:
+ *   get:
+ *     summary: Get my review for this product (if any)
+ *     tags: [Products]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses: { 200: { description: My review or null } }
+ *   delete:
+ *     summary: Delete my review for this product
+ *     tags: [Products]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses: { 200: { description: Deleted } }
+ */
+router.get("/:id/reviews/me", authRequired(), myReview);
+router.delete("/:id/reviews/me", authRequired(), removeReview);
 
 /**
  * @swagger

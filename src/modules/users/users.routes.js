@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authRequired } from "../../middlewares/auth.js";
+import { getMe, patchMe } from "./users.controller.js";
 
 const router = Router();
 
@@ -44,11 +45,28 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.get("/me", authRequired(), (req, res) => {
-  return res.json({
-    success: true,
-    user: req.user,
-  });
-});
+router.get("/me", authRequired(), getMe);
+
+/**
+ * @swagger
+ * /users/me:
+ *   patch:
+ *     summary: Update current user's profile
+ *     tags: [Users]
+ *     security: [{ bearerAuth: [] }]
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               first_name: { type: string }
+ *               last_name:  { type: string }
+ *               email:      { type: string }
+ *               farm_name:  { type: string }
+ *     responses:
+ *       200: { description: Updated profile }
+ */
+router.patch("/me", authRequired(), patchMe);
 
 export default router;

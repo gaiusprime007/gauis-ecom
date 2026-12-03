@@ -1,5 +1,7 @@
 .env
-node_modules/
 .env.local
+.env.*.local
+node_modules/
 .DS_Store
-.env
+uploads/*
+!uploads/.gitkeep
